@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KINETIC HARDWARE — Concept Store</title>
+    
+    <!-- Типографика -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================
+           ДИЗАЙН-ТОКЕНЫ
+           ========================================= */
+        :root {
+            --bg: #070709;
+            --card: #101014;
+            --border: rgba(255, 255, 255, 0.08);
+            --border-hover: rgba(255, 255, 255, 0.2);
+            
+            --accent: #ff5500;
+            --accent-hover: #ff7733;
+            
+            --text-main: #f4f4f6;
+            --text-mute: #88888f;
+            
+            --font-heading: 'Space Grotesk', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            
+            --r-sm: 6px;
+            --r-md: 12px;
+            --r-lg: 20px;
+            --r-full: 999px;
+            
+            --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* =========================================
+           БАЗОВЫЕ СТИЛИ
+           ========================================= */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            font-family: var(--font-heading);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        ::selection { background: var(--accent); color: var(--bg); }
+        
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .mono { font-family: var(--font-mono); }
+        .accent { color: var(--accent); }
+
+        button {
+            cursor: pointer;
+            font-family: inherit;
+            border: none;
+            background: none;
+            color: inherit;
+        }
+
+        /* =========================================
+           НАВИГАЦИЯ
+           ========================================= */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(7, 7, 9, 0.85);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 72px;
+        }
+
+        .logo {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+        }
+
+        .filters {
+            display: flex;
+            gap: 8px;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border-radius: var(--r-full);
+            border: 1px solid transparent;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-mute);
+            transition: var(--transition);
+        }
+
+        .filter-btn:hover { color: var(--text-main); }
+        
+        .filter-btn.is-active {
+            border-color: var(--border);
+            background: var(--card);
+            color: var(--text-main);
+        }
+
+        .cart-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--r-full);
+            font-size: 13px;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .cart-btn:hover { border-color: var(--border-hover); }
+        
+        .cart-count {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 20px;
+            height: 20px;
+            background: var(--accent);
+            color: var(--bg);
+            border-radius: 50%;
+            font-size: 11px;
+            font-family: var(--font-mono);
+        }
+
+        /* =========================================
+           HERO SECTION
+           ========================================= */
+        .hero {
+            padding: 80px 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .hero-content h1 {
+            font-size: clamp(40px, 5vw, 64px);
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+            margin-bottom: 20px;
+        }
+
+        .hero-desc {
+            font-size: 16px;
+            color: var(--text-mute);
+            max-width: 400px;
+            margin-bottom: 40px;
+        }
+
+        .color-swatches {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .swatch {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            padding: 2px;
+            background-clip: content-box;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .swatch::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 1px solid transparent;
+            transition: var(--transition);
+        }
+
+        .swatch.is-active::after {
+            border-color: var(--text-mute);
+        }
+
+        .swatch[data-color="black"] { background-color: #1a1a1a; }
+        .swatch[data-color="orange"] { background-color: #ff5500; }
+        .swatch[data-color="silver"] { background-color: #cccccc; }
+
+        .hero-buy {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .price-tag {
+            font-family: var(--font-mono);
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .btn-primary {
+            background: var(--text-main);
+            color: var(--bg);
+            padding: 16px 32px;
+            border-radius: var(--r-sm);
+            font-weight: 600;
+            font-size: 14px;
+            transition: var(--transition);
+        }
+
+        .btn-primary:hover {
+            background: var(--accent);
+            color: var(--bg);
+        }
+
+        /* Hero Visual */
+        .hero-visual {
+            position: relative;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--r-lg);
+            aspect-ratio: 4/3;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            transition: border-color 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        .hero-visual svg {
+            width: 70%;
+            height: 70%;
+            transition: stroke 0.4s ease;
+        }
+
+        /* =========================================
+           КАТАЛОГ
+           ========================================= */
+        .catalog { padding: 60px 0; }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 40px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 16px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 24px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--r-md);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            border-color: var(--border-hover);
+            transform: translateY(-4px);
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .card-tags {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            padding: 4px 8px;
+            border-radius: var(--r-sm);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-mute);
+            text-transform: uppercase;
+        }
+
+        .card-art {
+            height: 180px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-art svg {
+            width: 60%;
+            height: 100%;
+            stroke: var(--text-mute);
+            transition: stroke var(--transition);
+        }
+
+        .card:hover .card-art svg {
+            stroke: var(--text-main);
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .card-bottom {
+            margin-top: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .card-price {
+            font-family: var(--font-mono);
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-icon {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: var(--r-sm);
+            border: 1px solid var(--border);
+            transition: var(--transition);
+        }
+
+        .btn-icon:hover {
+            background: var(--border);
+        }
+
+        .btn-add {
+            padding: 0 16px;
+            height: 36px;
+            border-radius: var(--r-sm);
+            background: var(--card);
+            border: 1px solid var(--border);
+            font-size: 13px;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .btn-add:hover {
+            background: var(--text-main);
+            color: var(--bg);
+        }
+
+        /* =========================================
+           КОРЗИНА (DRAWER)
+           ========================================= */
+        .drawer-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(4px);
+            z-index: 90;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .drawer-overlay.is-open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .cart-drawer {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 400px;
+            height: 100%;
+            background: var(--bg);
+            border-left: 1px solid var(--border);
+            z-index: 100;
+            transform: translateX(100%);
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cart-drawer.is-open {
+            transform: translateX(0);
+        }
+
+        .cart-header {
+            padding: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .cart-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .cart-close {
+            font-size: 24px;
+            color: var(--text-mute);
+            transition: var(--transition);
+        }
+        .cart-close:hover { color: var(--text-main); }
+
+        .cart-items {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .cart-item {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .cart-item-art {
+            width: 60px;
+            height: 60px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--r-sm);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .cart-item-art svg { width: 70%; height: 70%; stroke: var(--text-mute); }
+
+        .cart-item-info { flex-grow: 1; }
+        .cart-item-title { font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+        .cart-item-price { font-family: var(--font-mono); font-size: 13px; color: var(--text-mute); }
+
+        .cart-item-qty {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--font-mono);
+            font-size: 13px;
+        }
+
+        .qty-btn {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid var(--border);
+            border-radius: var(--r-sm);
+            transition: var(--transition);
+        }
+        .qty-btn:hover { background: var(--border); }
+
+        .cart-footer {
+            padding: 24px;
+            border-top: 1px solid var(--border);
+            background: var(--bg);
+        }
+
+        .cart-total {
+            display: flex;
+            justify-content: space-between;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .cart-total .mono { font-family: var(--font-mono); }
+
+        .btn-checkout {
+            width: 100%;
+            padding: 16px;
+            background: var(--accent);
+            color: var(--bg);
+            border-radius: var(--r-sm);
+            font-weight: 700;
+            font-size: 15px;
+            transition: var(--transition);
+        }
+        .btn-checkout:hover { background: var(--accent-hover); }
+
+        .cart-empty {
+            text-align: center;
+            color: var(--text-mute);
+            font-family: var(--font-mono);
+            margin-top: 40px;
+        }
+
+        /* =========================================
+           МОДАЛЬНЫЕ ОКНА
+           ========================================= */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(8px);
+            z-index: 110;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal.is-open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--r-md);
+            width: 90%;
+            max-width: 500px;
+            padding: 32px;
+            position: relative;
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+        }
+
+        .modal.is-open .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 20px;
+            color: var(--text-mute);
+            transition: var(--transition);
+        }
+        .modal-close:hover { color: var(--text-main); }
+
+        .modal-title {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .modal-specs {
+            margin-top: 24px;
+            border-top: 1px solid var(--border);
+        }
+
+        .spec-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+
+        .spec-label { color: var(--text-mute); }
+        .spec-value { font-family: var(--font-mono); }
+
+        /* =========================================
+           АДАПТИВ
+           ========================================= */
+        @media (max-width: 900px) {
+            .hero { grid-template-columns: 1fr; }
+            .hero-visual { aspect-ratio: 16/9; }
+            .filters { display: none; } /* В мобильной версии можно скрыть или сделать скролл */
+        }
+
+        @media (max-width: 600px) {
+            .cart-drawer { width: 100%; }
+            .hero { padding: 40px 0; }
+            .hero-buy { flex-direction: column; align-items: flex-start; }
+            .grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- НАВИГАЦИЯ -->
+    <header>
+        <div class="container nav-container">
+            <div class="logo">KINETIC <span class="accent">//</span> HW</div>
+            
+            <nav class="filters" id="navFilters">
+                <button class="filter-btn is-active" data-filter="all">Все девайсы</button>
+                <button class="filter-btn" data-filter="synths">Синтезаторы</button>
+                <button class="filter-btn" data-filter="acoustics">Акустика</button>
+                <button class="filter-btn" data-filter="accessories">Аксессуары</button>
+            </nav>
+
+            <button class="cart-btn" id="openCartBtn">
+                Корзина
+                <span class="cart-count" id="cartCount">0</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- HERO -->
+        <section class="hero">
+            <div class="hero-content">
+                <div class="mono accent" style="font-size: 12px; letter-spacing: 0.1em; margin-bottom: 16px;">FLAGSHIP DROP // 2026</div>
+                <h1>K-01 FIELD SYNTH</h1>
+                <p class="hero-desc">Портативный модульный синтезатор с аналоговым звуком и инженерной эстетикой. Создан для тех, кто ценит тактильный контроль.</p>
+                
+                <div class="color-swatches" id="heroSwatches">
+                    <button class="swatch is-active" data-color="#1a1a1a" data-accent="#88888f" title="Matte Black"></button>
+                    <button class="swatch" data-color="#ff5500" data-accent="#ff5500" title="Industrial Orange"></button>
+                    <button class="swatch" data-color="#cccccc" data-accent="#f4f4f6" title="Raw Silver"></button>
+                </div>
+
+                <div class="hero-buy">
+                    <div class="price-tag">45 000 ₽</div>
+                    <button class="btn-primary" onclick="addToCart(1)">Добавить в заказ</button>
+                </div>
+            </div>
+            <div class="hero-visual" id="heroVisual" style="--hero-accent: #1a1a1a;">
+                <!-- Инженерный SVG схемы синтезатора -->
+                <svg viewBox="0 0 200 200" fill="none" stroke="var(--text-mute)" stroke-width="1.5">
+                    <rect x="20" y="50" width="160" height="100" rx="4" />
+                    <rect x="30" y="60" width="140" height="40" rx="2" />
+                    <!-- Knobs -->
+                    <circle cx="50" cy="80" r="8" />
+                    <circle cx="80" cy="80" r="8" />
+                    <circle cx="110" cy="80" r="8" />
+                    <circle cx="140" cy="80" r="8" />
+                    <!-- Sliders -->
+                    <line x1="40" y1="115" x2="40" y2="140" />
+                    <line x1="40" y1="120" x2="40" y2="128" stroke="var(--accent)" stroke-width="3" />
+                    <line x1="60" y1="115" x2="60" y2="140" />
+                    <line x1="60" y1="130" x2="60" y2="138" stroke="var(--accent)" stroke-width="3" />
+                    <line x1="80" y1="115" x2="80" y2="140" />
+                    <line x1="80" y1="118" x2="80" y2="126" stroke="var(--accent)" stroke-width="3" />
+                    <!-- Keys -->
+                    <line x1="100" y1="115" x2="100" y2="140" />
+                    <line x1="115" y1="115" x2="115" y2="140" />
+                    <line x1="130" y1="115" x2="130" y2="140" />
+                    <line x1="145" y1="115" x2="145" y2="140" />
+                    <line x1="160" y1="115" x2="160" y2="140" />
+                    <rect x="100" y="115" width="15" height="15" fill="var(--accent)" opacity="0.3" />
+                </svg>
+            </div>
+        </section>
+
+        <!-- КАТАЛОГ -->
+        <section class="catalog" id="catalog">
+            <div class="section-header">
+                <h2 class="section-title">Каталог девайсов</h2>
+                <span class="mono text-mute" id="catalogCount">6 товаров</span>
+            </div>
+            
+            <div class="grid" id="productGrid">
+                <!-- Карточки рендерятся через JS -->
+            </div>
+        </section>
+    </main>
+
+    <!-- КОРЗИНА -->
+    <div class="drawer-overlay" id="cartOverlay"></div>
+    <aside class="cart-drawer" id="cartDrawer">
+        <div class="cart-header">
+            <h2>Ваш заказ</h2>
+            <button class="cart-close" id="closeCartBtn">&times;</button>
+        </div>
+        <div class="cart-items" id="cartItems">
+            <!-- Товары рендерятся через JS -->
+        </div>
+        <div class="cart-footer">
+            <div class="cart-total">
+                <span>Итого:</span>
+                <span class="mono" id="cartTotal">0 ₽</span>
+            </div>
+            <button class="btn-checkout" id="checkoutBtn">Оформить заказ</button>
+        </div>
+    </aside>
+
+    <!-- МОДАЛЬНОЕ ОКНО: QUICK VIEW -->
+    <div class="modal" id="specModal">
+        <div class="modal-content">
+            <button class="modal-close" id="closeSpecBtn">&times;</button>
+            <div class="mono accent" style="font-size: 12px; margin-bottom: 8px;" id="specCategory">SYNTH</div>
+            <h3 class="modal-title" id="specTitle">K-01 Field Synth</h3>
+            <div class="modal-specs" id="specList">
+                <!-- Спецификации рендерятся через JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: SUCCESS -->
+    <div class="modal" id="successModal">
+        <div class="modal-content" style="text-align: center;">
+            <h3 class="modal-title" style="margin-bottom: 16px;">Заказ оформлен!</h3>
+            <p class="text-mute" style="margin-bottom: 24px;">Наш менеджер свяжется с вами в ближайшее время для уточнения деталей доставки.</p>
+            <button class="btn-primary" id="closeSuccessBtn" style="width: 100%;">Отлично</button>
+        </div>
+    </div>
+
+    <script>
+        // =========================================
+        // 1. ДАННЫЕ И SVG-ИЛЛЮСТРАЦИИ
+        // =========================================
+        const products = [
+            {
+                id: 1,
+                title: 'K-01 Field Synth',
+                category: 'synths',
+                price: 45000,
+                tags: ['Analog', 'Portable'],
+                specs: { 'Клавиатура': '25 клавиш', 'Питание': '6x AA', 'Выход': '3.5mm / 6.3mm', 'Вес': '800 г' },
+                svg: `<svg viewBox="0 0 200 200" fill="none" stroke-width="1.5"><rect x="30" y="60" width="140" height="80" rx="4"/><circle cx="60" cy="85" r="10"/><circle cx="90" cy="85" r="10"/><circle cx="120" cy="85" r="10"/><path d="M30 120h140M45 120v20M65 120v20M85 120v20M105 120v20M125 120v20M145 120v20"/></svg>`
+            },
+            {
+                id: 2,
+                title: 'A-02 Monolith',
+                category: 'acoustics',
+                price: 32000,
+                tags: ['Speaker', 'Bluetooth'],
+                specs: { 'Мощность': '40W', 'Аккумулятор': '12 часов', 'Материал': 'Алюминий', 'Вес': '1.2 кг' },
+                svg: `<svg viewBox="0 0 200 200" fill="none" stroke-width="1.5"><rect x="70" y="40" width="60" height="120" rx="6"/><circle cx="100" cy="80" r="15"/><circle cx="100" cy="120" r="15"/><line x1="85" y1="145" x2="115" y2="145"/></svg>`
+            },
+            {
+                id: 3,
+                title: 'M-03 Field Mic',
+                category: 'acoustics',
+                price: 18000,
+                tags: ['Condenser', 'USB-C'],
+                specs: { 'Направленность': 'Cardioid', 'Частоты': '20Hz-20kHz', 'Разъем': 'USB-C', 'Корпус': 'Цинк' },
+                svg: `<svg viewBox="0 0 200 200" fill="none" stroke-width="1.5"><rect x="85" y="40" width="30" height="80" rx="15"/><path d="M85 80h30M85 90h30M85 100h30"/><rect x="70" y="130" width="60" height="30" rx="4"/><line x1="100" y1="120" x2="100" y2="130"/></svg>`
+            },
+            {
+                id: 4,
+                title: 'X-04 Modular Case',
+                category: 'accessories',
+                price: 12000,
+                tags: ['Case', 'Eurorack'],
+                specs: { 'Слоты': '32 HP', 'Материал': 'Дерево / Сталь', 'Питание': 'Встроенный БП', 'Вес': '2.1 кг' },
+                svg: `<svg viewBox="0 0 200 200" fill="none" stroke-width="1.5"><path d="M50 60l50-20 50 20v80l-50 20-50-20V60z"/><path d="M50 60l50 20 50-20M100 80v80"/></svg>`
+            },
+            {
+                id: 5,
+                title: 'P-05 Patch Cables',
+                category: 'accessories',
+                price: 4500,
+                tags: ['Cables', 'Pack of 5'],
+                specs: { 'Длина': '30 см', 'Экранирование': 'Двойное', 'Коннекторы': 'Металл', 'Цвет': 'Orange/Black' },
+                svg: `<svg viewBox="0 0 200 200" fill="none" stroke-width="1.5"><path d="M70 50c20 0 30 30 20 60s-30 40-10 40 40-30 40-50-20-50-10-50"/><circle cx="70" cy="50" r="4"/><circle cx="110" cy="150" r="4"/></svg>`
+            },
+            {
+                id: 6,
+                title: 'I-06 Audio Interface',
+                category: 'synths',
+                price: 26000,
+                tags: ['Interface', 'Preamp'],
+                specs: { 'Входы': '2x XLR/TRS', 'Выходы': '2x TRS', 'Sample Rate': '192kHz', 'Питание': 'USB Bus' },
+                svg: `<svg viewBox="0 0 200 200" fill="none" stroke-width="1.5"><rect x="50" y="70" width="100" height="60" rx="4"/><circle cx="80" cy="100" r="12"/><circle cx="120" cy="100" r="12"/><circle cx="70" cy="120" r="4"/><circle cx="90" cy="120" r="4"/></svg>`
+            }
+        ];
+
+        // =========================================
+        // 2. СОСТОЯНИЕ
+        // =========================================
+        let cart = [];
+        let currentFilter = 'all';
+        let currentHeroColor = '#1a1a1a';
+
+        // DOM Elements
+        const productGrid = document.getElementById('productGrid');
+        const navFilters = document.getElementById('navFilters');
+        const catalogCount = document.getElementById('catalogCount');
+        const cartDrawer = document.getElementById('cartDrawer');
+        const cartOverlay = document.getElementById('cartOverlay');
+        const cartItemsEl = document.getElementById('cartItems');
+        const cartCountEl = document.getElementById('cartCount');
+        const cartTotalEl = document.getElementById('cartTotal');
+        const specModal = document.getElementById('specModal');
+        const successModal = document.getElementById('successModal');
+        const heroVisual = document.getElementById('heroVisual');
+
+        // =========================================
+        // 3. РЕНДЕР КАТАЛОГА
+        // =========================================
+        function renderCatalog() {
+            productGrid.innerHTML = '';
+            
+            const filtered = products.filter(p => currentFilter === 'all' || p.category === currentFilter);
+            catalogCount.textContent = `${filtered.length} товаров`;
+
+            filtered.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div class="card-top">
+                        <div class="card-tags">
+                            ${product.tags.map(t => `<span class="tag">${t}</span>`).join('')}
+                        </div>
+                    </div>
+                    <div class="card-art">
+                        ${product.svg}
+                    </div>
+                    <h3 class="card-title">${product.title}</h3>
+                    <div class="card-bottom">
+                        <div class="card-price">${formatPrice(product.price)}</div>
+                        <div class="card-actions">
+                            <button class="btn-icon" onclick="openSpecs(${product.id})" title="Быстрый просмотр">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                            </button>
+                            <button class="btn-add" onclick="addToCart(${product.id})">+ В корзину</button>
+                        </div>
+                    </div>
+                `;
+                productGrid.appendChild(card);
+            });
+        }
+
+        // =========================================
+        // 4. ЛОГИКА КОРЗИНЫ
+        // =========================================
+        function addToCart(id) {
+            const existing = cart.find(item => item.id === id);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ id, qty: 1 });
+            }
+            updateCartUI();
+            openCart();
+        }
+
+        function removeFromCart(id) {
+            cart = cart.filter(item => item.id !== id);
+            updateCartUI();
+        }
+
+        function updateQty(id, delta) {
+            const item = cart.find(item => item.id === id);
+            if (item) {
+                item.qty += delta;
+                if (item.qty <= 0) removeFromCart(id);
+            }
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const totalCount = cart.reduce((sum, item) => sum + item.qty, 0);
+            const totalPrice = cart.reduce((sum, item) => {
+                const p = products.find(x => x.id === item.id);
+                return sum + (p.price * item.qty);
+            }, 0);
+
+            cartCountEl.textContent = totalCount;
+            cartTotalEl.textContent = formatPrice(totalPrice);
+
+            if (cart.length === 0) {
+                cartItemsEl.innerHTML = '<div class="cart-empty">Ваша корзина пуста</div>';
+                return;
+            }
+
+            cartItemsEl.innerHTML = cart.map(item => {
+                const p = products.find(x => x.id === item.id);
+                return `
+                    <div class="cart-item">
+                        <div class="cart-item-art">${p.svg}</div>
+                        <div class="cart-item-info">
+                            <div class="cart-item-title">${p.title}</div>
+                            <div class="cart-item-price">${formatPrice(p.price)}</div>
+                        </div>
+                        <div class="cart-item-qty">
+                            <button class="qty-btn" onclick="updateQty(${p.id}, -1)">−</button>
+                            <span>${item.qty}</span>
+                            <button class="qty-btn" onclick="updateQty(${p.id}, 1)">+</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openCart() {
+            cartDrawer.classList.add('is-open');
+            cartOverlay.classList.add('is-open');
+        }
+
+        function closeCart() {
+            cartDrawer.classList.remove('is-open');
+            cartOverlay.classList.remove('is-open');
+        }
+
+        // =========================================
+        // 5. МОДАЛЬНЫЕ ОКНА (QUICK VIEW)
+        // =========================================
+        function openSpecs(id) {
+            const p = products.find(x => x.id === id);
+            document.getElementById('specCategory').textContent = p.category.toUpperCase();
+            document.getElementById('specTitle').textContent = p.title;
+            
+            const list = document.getElementById('specList');
+            list.innerHTML = Object.entries(p.specs).map(([key, val]) => `
+                <div class="spec-row">
+                    <span class="spec-label">${key}</span>
+                    <span class="spec-value">${val}</span>
+                </div>
+            `).join('');
+            
+            specModal.classList.add('is-open');
+        }
+
+        // =========================================
+        // 6. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+        // =========================================
+        function formatPrice(num) {
+            return new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 }).format(num);
+        }
+
+        // =========================================
+        // 7. ОБРАБОТЧИКИ СОБЫТИЙ
+        // =========================================
+
+        // Фильтрация
+        navFilters.addEventListener('click', (e) => {
+            if (e.target.classList.contains('filter-btn')) {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('is-active'));
+                e.target.classList.add('is-active');
+                currentFilter = e.target.dataset.filter;
+                renderCatalog();
+            }
+        });
+
+        // Смена цвета в Hero
+        document.getElementById('heroSwatches').addEventListener('click', (e) => {
+            const swatch = e.target.closest('.swatch');
+            if (!swatch) return;
+
+            document.querySelectorAll('.swatch').forEach(s => s.classList.remove('is-active'));
+            swatch.classList.add('is-active');
+
+            const color = swatch.dataset.color;
+            const accent = swatch.dataset.accent;
+            
+            // Меняем фон и акцентные цвета карточки
+            heroVisual.style.background = `linear-gradient(135deg, var(--card) 0%, ${color}22 100%)`;
+            heroVisual.style.borderColor = accent;
+            heroVisual.style.boxShadow = `0 0 40px ${accent}22`;
+            
+            // Меняем цвет акцентов внутри SVG
+            const svg = heroVisual.querySelector('svg');
+            svg.querySelectorAll('[stroke="var(--accent)"]').forEach(el => el.setAttribute('stroke', accent));
+        });
+
+        // Корзина
+        document.getElementById('openCartBtn').addEventListener('click', openCart);
+        document.getElementById('closeCartBtn').addEventListener('click', closeCart);
+        cartOverlay.addEventListener('click', closeCart);
+
+        // Оформление заказа
+        document.getElementById('checkoutBtn').addEventListener('click', () => {
+            if (cart.length === 0) return;
+            closeCart();
+            successModal.classList.add('is-open');
+            cart = [];
+            updateCartUI();
+        });
+
+        // Закрытие модальных окон
+        document.getElementById('closeSpecBtn').addEventListener('click', () => specModal.classList.remove('is-open'));
+        document.getElementById('closeSuccessBtn').addEventListener('click', () => successModal.classList.remove('is-open'));
+        
+        window.addEventListener('click', (e) => {
+            if (e.target === specModal) specModal.classList.remove('is-open');
+        });
+
+        // Инициализация
+        renderCatalog();
+        updateCartUI();
+    </script>
+</body>
+</html>
